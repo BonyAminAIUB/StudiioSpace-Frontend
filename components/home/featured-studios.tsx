@@ -1,6 +1,5 @@
 import { Bolt } from "lucide-react";
-import { MOCK_FEATURED_STUDIOS } from "@/lib/mock-data";
-import { StudioCard } from "./studio-card";
+import { FeaturedStudiosGrid } from "./featured-studios-grid";
 
 export function FeaturedStudios() {
   return (
@@ -24,11 +23,7 @@ export function FeaturedStudios() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {MOCK_FEATURED_STUDIOS.map((studio) => (
-          <StudioCard key={studio._id} studio={studio} />
-        ))}
-      </div>
+      <FeaturedStudiosGrid />
     </section>
   );
 }

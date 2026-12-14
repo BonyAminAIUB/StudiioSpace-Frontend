@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   Building2,
   CalendarCheck,
-  LayoutDashboard,
   LogOut,
   Menu,
   PlusCircle,
@@ -25,7 +24,6 @@ const NAV_LINKS = [
 ] as const;
 
 const USER_MENU_ITEMS = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Add New Studio", href: "/add-studio", icon: PlusCircle },
   { label: "My Studio Listings", href: "/my-listings", icon: Building2 },
   { label: "My Bookings", href: "/my-bookings", icon: CalendarCheck },
@@ -147,20 +145,18 @@ export function Navbar() {
               </div>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => setIsLoggedIn(true)}
+                <Link
+                  href="/login"
                   className="inline-flex items-center justify-center px-4 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change"
                 >
                   Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsLoggedIn(true)}
+                </Link>
+                <Link
+                  href="/register"
                   className="inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
                 >
                   Register
-                </button>
+                </Link>
               </>
             )}
           </div>
@@ -267,26 +263,20 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsLoggedIn(true);
-                      setMobileOpen(false);
-                    }}
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileOpen(false)}
                     className="inline-flex items-center justify-center px-4 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change"
                   >
                     Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsLoggedIn(true);
-                      setMobileOpen(false);
-                    }}
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
                     className="inline-flex items-center justify-center px-4 py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
                   >
                     Register
-                  </button>
+                  </Link>
                 </div>
               )}
             </div>
