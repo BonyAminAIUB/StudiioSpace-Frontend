@@ -1,0 +1,50 @@
+StudioSpace site imagery — sourced from Openverse (openverse.org)
+Free-license stock photography (CC0 / Public Domain / CC BY).
+
+hero/cyclorama.jpg
+  "Camera Studio" by Kristin Hardwick — CC0
+  https://stocksnap.io/photo/camera-studio-PDNKBKWJFI
+
+hero/soundstage.jpg
+  "An empty theater with rows of red seats and a partial view of the stage lighting and sound equipment from the back of the room. The walls are dark, with small, blue lights scattered on the sides." by Nilo Velez — CC0
+  https://wordpress.org/photos/photo/50466603c9/
+
+hero/podcast.jpg
+  "Recording Studio" by Kristin Hardwick — CC0
+  https://stocksnap.io/photo/recording-studio-YA3HZPUFYL
+
+studios/luminary-cyc-loft.jpg
+  "Free photoshoot studio image" by unknown — CC0
+  https://www.rawpixel.com/image/5915308/image-background-public-domain-technology
+
+studios/velvet-stage-4.jpg
+  "Filming Jeopardy!" by jurvetson — BY
+  https://www.flickr.com/photos/44124348109@N01/6514526225
+
+studios/echo-chamber-pod-suite.jpg
+  "Woman Podcast" by Christina Morillo — CC0
+  https://stocksnap.io/photo/woman-podcast-WKR3QXHW3U
+
+studios/analog-vault-studios.jpg
+  "Private/unidentified recording studio console using" by unknown — CC0
+  https://www.rawpixel.com/image/3338813/free-photo-image-audio-speaker-cc0-creative-commons
+
+studios/foundry-north-workshop.jpg
+  "Artist Studio" by Bruce Mars — CC0
+  https://stocksnap.io/photo/artist-studio-0SHBIHYBNJ
+
+studios/neon-prism-stage.jpg
+  "Black wall neon lights" by unknown — CC0
+  https://www.rawpixel.com/image/3296690/free-photo-image-concrete-background-wall-texture
+
+studios/glasshouse-daylight-loft.jpg
+  "Free photoshoot studio image" by unknown — CC0
+  https://www.rawpixel.com/image/5923901/photo-image-public-domain-technology-camera
+
+studios/redline-foley-adr-stage.jpg
+  "Microphones Studio" by Candace McDaniel — CC0
+  https://stocksnap.io/photo/microphones-studio-V0KU6TZHST
+
+studios/monolith-synth-lab.jpg
+  "Even rows dials mixing console" by unknown — CC0
+  https://www.rawpixel.com/image/3282955/free-photo-image-mixing-board-live-performance-music-studio

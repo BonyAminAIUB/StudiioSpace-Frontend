@@ -21,8 +21,7 @@ export const MOCK_HERO_SLIDES: HeroSlide[] = [
     headline: "Book Production-Grade Studios On Demand",
     subtext:
       "Pre-lit cyclorama walls, cinema sound stages, and acoustically tuned podcast suites—rented directly from working creators by the hour.",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCoXS3YPPdBxoL5WXhcfWF0mSYWBteNN-jXszdU6JWdmzEDIFJ84hj1L96_8B_Z5wvALcw_IVCslkaOgEmY4rJR9Wm3keCaOOeOUZmaWvrDSSn60yNWaeyM7M190lUzePgn-rTUY6EPkA2QxxYD4g4cPw2h3Lyb0KR1AwFGsqt16VCe998RlepecrsCoKhp7jUnGf7nF7sRTBJ1Iqw3eTcB7Y6Ps0A8KSG4n0We8Lp63uDYyB6eh3uwq8I",
+    image: "/hero/cyclorama.jpg",
     alt: "Architectural photography cyclorama studio lit with warm tungsten stage spotlights",
   },
   {
@@ -30,8 +29,7 @@ export const MOCK_HERO_SLIDES: HeroSlide[] = [
     headline: "Rigged Stages Ready for Roll Camera",
     subtext:
       "40-foot pre-lit grids, silent HVAC, and drive-in loading bays built for commercial shoots, music videos, and indie features.",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrC5zt1vGJee5N2iRH0LdmybmjIYVm7njVTPlRqLmiRPQkRegb-1kzGr3AD_CnU45fJiXVnr8l4R0QmGP9vdchS_V7cUkVWv6X4MshtgHoO-hQNNQJ2MmeyUEMt3pGibU9qjF1vRSdyT-gvq6H9xOXYUH67exU3XhIQlT3_wCvUWEewHixwG3OamXlnE9qY94b0M8-I5Dz4r_OUcNNO0-tRVgQxoxaZnrskvzBsf1TkTa-aYtQqS8AKUOc0",
+    image: "/hero/soundstage.jpg",
     alt: "Cinema sound stage with overhead matte black truss and amber stage lights",
   },
   {
@@ -39,8 +37,7 @@ export const MOCK_HERO_SLIDES: HeroSlide[] = [
     headline: "Walk In, Hit Record, Leave With 4K Masters",
     subtext:
       "Tuned acoustic rooms with Shure SM7B chains, multi-cam switching, and warm stage lighting for flagship shows.",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCzpLQVKXeh1RO_9TKhQPQVW7a_8hELjABAotgtRF4LTOyn-ghjAD6GQx7lxA3qmWUpoYyWnMC0l6ObwykRdH9cedDi1-aKbYIVixlLF0HpjQMVbw-frl6M9_jzT0GbGTko0YmwXnhIn6K1jNVrVBxQEzSloFjdyUhC_62vLLftDvr66IYrI6uW8Jpc6Pb5iycGD8xV1d3-WibY0FHDmKByfa0TZnyf1pwoNW8vDE-uTNKrPrYC10LASNVh2_Y",
+    image: "/hero/podcast.jpg",
     alt: "Neon-lit podcast lounge with broadcast microphones and acoustic wood walls",
   },
 ];
