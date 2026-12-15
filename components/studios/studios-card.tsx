@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Heart, MapPin, Star } from "lucide-react";
 import type { Studio } from "@/types/studio";
+import { useWishlist } from "@/lib/wishlist";
 
 interface StudiosCardProps {
   studio: Studio;
 }
 
 export function StudiosCard({ studio }: StudiosCardProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { isSaved, toggle } = useWishlist();
+  const saved = isSaved(studio._id);
 
   return (
     <article className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col">
@@ -28,17 +29,17 @@ export function StudiosCard({ studio }: StudiosCardProps) {
         <button
           type="button"
           aria-label={`Save ${studio.title} to wishlist`}
-          aria-pressed={isWishlisted}
-          onClick={() => setIsWishlisted(!isWishlisted)}
+          aria-pressed={saved}
+          onClick={() => toggle(studio._id)}
           className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-dark-surface/85 backdrop-blur-md border border-dark-outline inline-flex items-center justify-center transition-colors duration-state-change ${
-            isWishlisted
+            saved
               ? "text-electric-amber"
               : "text-dark-on-surface hover:text-electric-amber"
           }`}
         >
           <Heart
             className="w-[18px] h-[18px]"
-            fill={isWishlisted ? "currentColor" : "none"}
+            fill={saved ? "currentColor" : "none"}
             aria-hidden="true"
           />
         </button>

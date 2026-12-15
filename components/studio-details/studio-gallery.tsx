@@ -4,15 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Share2, Heart, Camera } from "lucide-react";
 import type { GalleryImage } from "@/lib/mock-studio-detail";
+import { useWishlist } from "@/lib/wishlist";
 
 interface StudioGalleryProps {
+  studioId: string;
   category: string;
   title: string;
   gallery: GalleryImage[];
 }
 
-export function StudioGallery({ category, title, gallery }: StudioGalleryProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+export function StudioGallery({ studioId, category, title, gallery }: StudioGalleryProps) {
+  const { isSaved, toggle } = useWishlist();
+  const isWishlisted = isSaved(studioId);
   const [shared, setShared] = useState(false);
 
   const handleShare = () => {
@@ -51,7 +54,7 @@ export function StudioGallery({ category, title, gallery }: StudioGalleryProps) 
           <button
             type="button"
             aria-pressed={isWishlisted}
-            onClick={() => setIsWishlisted(!isWishlisted)}
+            onClick={() => toggle(studioId)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-outline dark:border-dark-outline font-label text-label-lg transition-colors duration-state-change ${
               isWishlisted
                 ? "bg-light-surface-elevated dark:bg-dark-surface-elevated text-electric-amber border-electric-amber"

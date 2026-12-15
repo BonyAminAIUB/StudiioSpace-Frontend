@@ -117,6 +117,7 @@ export function StudioDetailClient({ id }: StudioDetailClientProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <StudioGallery
+        studioId={detail._id}
         category={detail.category}
         title={detail.title}
         gallery={detail.gallery}
@@ -147,7 +148,15 @@ export function StudioDetailClient({ id }: StudioDetailClientProps) {
         <BookingModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          studioTitle={`${detail.title} — ${detail.subtitle}`}
+          studio={{
+            id: detail._id,
+            title: detail.title,
+            subtitle: detail.subtitle,
+            imageUrl: detail.imageUrl,
+            location: detail.location,
+            hourlyRate: detail.hourlyRate,
+            securityDeposit: detail.securityDeposit,
+          }}
           booking={booking}
         />
       )}

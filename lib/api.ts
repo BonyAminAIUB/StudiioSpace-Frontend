@@ -1,4 +1,5 @@
 import type { Studio, StudioCategoryName } from "@/types/studio";
+import type { BookingRecord, BookingStatus } from "@/types/booking";
 import { getAuthHeaders } from "@/lib/auth-client";
 
 /** Base URL of the Express + MongoDB backend. */
@@ -119,6 +120,14 @@ const optionalNumber = (value: unknown): number | undefined => {
 const optionalString = (value: unknown): string | undefined =>
   typeof value === "string" && value.trim() ? value : undefined;
 
+/** Accepts both ISO strings and the `Date` objects the Mongo driver returns. */
+const asDateish = (value: unknown): string | undefined => {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString();
+  }
+  return optionalString(value);
+};
+
 /**
  * Maps a raw MongoDB document from the API onto the `Studio` shape the UI
  * expects (coercing types and reconciling `reviewsCount` vs `reviewCount`).
@@ -163,4 +172,54 @@ export function normalizeStudio(raw: unknown): Studio {
 /** Normalizes an array response, tolerating a non-array payload. */
 export function normalizeStudios(raw: unknown): Studio[] {
   return Array.isArray(raw) ? raw.map(normalizeStudio) : [];
+}
+
+const BOOKING_STATUSES: BookingStatus[] = [
+  "Pending",
+  "Confirmed",
+  "Completed",
+  "Cancelled",
+];
+
+/**
+ * Maps a raw MongoDB booking document from `GET /api/my-listings`-style
+ * endpoints onto the `BookingRecord` shape the My Bookings UI renders from.
+ */
+export function normalizeBooking(raw: unknown): BookingRecord {
+  const doc = (typeof raw === "object" && raw !== null ? raw : {}) as Record<
+    string,
+    unknown
+  >;
+
+  const rawStatus = asString(doc.status, "Pending");
+  const status = (BOOKING_STATUSES as string[]).includes(rawStatus)
+    ? (rawStatus as BookingStatus)
+    : "Pending";
+
+  return {
+    _id: asString(doc._id) || asString(doc.id),
+    studioId: asString(doc.studioId),
+    studioTitle: asString(doc.studioTitle, "Studio booking"),
+    studioImage: asString(doc.studioImage),
+    studioLocation: asString(doc.studioLocation),
+    userEmail: asString(doc.userEmail),
+    userName: asString(doc.userName),
+    date: asString(doc.date),
+    startTime: asString(doc.startTime),
+    endTime: asString(doc.endTime),
+    hours: asNumber(doc.hours),
+    crewSize: asString(doc.crewSize),
+    hourlyRate: asNumber(doc.hourlyRate),
+    securityDeposit: asNumber(doc.securityDeposit),
+    totalAmount: asNumber(doc.totalAmount),
+    notes: typeof doc.notes === "string" && doc.notes.trim() ? doc.notes : undefined,
+    status,
+    createdAt: asDateish(doc.createdAt),
+    cancelledAt: asDateish(doc.cancelledAt),
+  };
+}
+
+/** Normalizes an array of booking documents, tolerating a non-array payload. */
+export function normalizeBookings(raw: unknown): BookingRecord[] {
+  return Array.isArray(raw) ? raw.map(normalizeBooking) : [];
 }
