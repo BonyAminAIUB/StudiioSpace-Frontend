@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Star } from "lucide-react";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { DeleteListingModal } from "@/components/dashboard/delete-listing-modal";
+import { ProtectedRoute } from "@/components/auth/protected-route";
 import { MY_LISTINGS, type ListingItem } from "@/lib/mock-dashboard";
 
 export default function MyListingsPage() {
@@ -28,6 +29,7 @@ export default function MyListingsPage() {
     <>
       <DashboardNav />
 
+      <ProtectedRoute>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -197,6 +199,7 @@ export default function MyListingsPage() {
           onConfirm={handleConfirmDelete}
         />
       )}
+      </ProtectedRoute>
     </>
   );
 }

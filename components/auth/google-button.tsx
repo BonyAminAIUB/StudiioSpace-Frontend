@@ -1,8 +1,9 @@
 interface GoogleButtonProps {
   onClick: () => void;
+  loading?: boolean;
 }
 
-export function GoogleButton({ onClick }: GoogleButtonProps) {
+export function GoogleButton({ onClick, loading = false }: GoogleButtonProps) {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3 mb-5">
@@ -16,7 +17,8 @@ export function GoogleButton({ onClick }: GoogleButtonProps) {
       <button
         type="button"
         onClick={onClick}
-        className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change"
+        disabled={loading}
+        className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change disabled:opacity-60 disabled:pointer-events-none"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
           <path
@@ -36,7 +38,7 @@ export function GoogleButton({ onClick }: GoogleButtonProps) {
             d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.9 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"
           />
         </svg>
-        Continue with Google
+        {loading ? "Redirecting to Google…" : "Continue with Google"}
       </button>
     </div>
   );

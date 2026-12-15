@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { ProtectedRoute } from "@/components/auth/protected-route";
 import { StudioForm, type StudioFormValues } from "@/components/dashboard/studio-form";
 import { ALL_STUDIOS } from "@/lib/mock-studios";
 import { MY_LISTINGS } from "@/lib/mock-dashboard";
@@ -81,9 +82,11 @@ export default function EditStudioPage({
   return (
     <>
       <DashboardNav />
-      <Suspense fallback={<EditStudioLoader />}>
-        <EditStudioRoute idPromise={idPromise} />
-      </Suspense>
+      <ProtectedRoute>
+        <Suspense fallback={<EditStudioLoader />}>
+          <EditStudioRoute idPromise={idPromise} />
+        </Suspense>
+      </ProtectedRoute>
     </>
   );
 }

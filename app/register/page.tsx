@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, type FormEvent } from "react";
+import { useState, useMemo, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { Mail, Lock, User, ImagePlus, ArrowRight, Check, X } from "lucide-react"
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthInput } from "@/components/auth/auth-input";
 import { GoogleButton } from "@/components/auth/google-button";
+import { signUp, signIn, useSession } from "@/lib/auth-client";
 
 interface PasswordRule {
   label: string;
@@ -23,18 +24,28 @@ const PASSWORD_RULES: PasswordRule[] = [
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { data: session, isPending } = useSession();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const ruleStatus = useMemo(
     () => PASSWORD_RULES.map((rule) => rule.test(password)),
     [password]
   );
   const isPasswordValid = ruleStatus.every(Boolean);
+
+  // A Google round-trip lands back here already signed in → go home.
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      router.replace("/");
+    }
+  }, [isPending, session?.user, router]);
 
   const nameError = submitted && !name.trim() ? "Please enter your name." : undefined;
   const emailError = submitted
@@ -49,7 +60,7 @@ export default function RegisterPage() {
       ? "Password does not meet the requirements below."
       : undefined;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
 
@@ -70,20 +81,42 @@ export default function RegisterPage() {
 
     setSubmitting(true);
 
-    // Simulated auth (no backend yet)
-    setTimeout(() => {
-      setSubmitting(false);
-      toast.success("Account created!", {
-        description: `Welcome to StudioSpace, ${name}. Redirecting to Explore Studios…`,
-      });
-      setTimeout(() => router.push("/studios"), 900);
-    }, 700);
+    const { error: signUpError } = await signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+      ...(photoUrl.trim() ? { image: photoUrl.trim() } : {}),
+    });
+
+    setSubmitting(false);
+
+    if (signUpError) {
+      const message = signUpError.message ?? "Unable to create your account.";
+      toast.error("Registration failed", { description: message });
+      return;
+    }
+
+    // Assignment requirement: register → success toast → /login.
+    toast.success("Account created!", {
+      description: `Welcome to StudioSpace, ${name.trim()}. Redirecting to login…`,
+    });
+    setTimeout(() => router.push("/login"), 900);
   };
 
-  const handleGoogle = () => {
-    toast.info("Google sign-up", {
-      description: "Social auth will connect to BetterAuth soon.",
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    const { error: googleError } = await signIn.social({
+      provider: "google",
+      callbackURL: "/",
     });
+
+    if (googleError) {
+      setGoogleLoading(false);
+      toast.error("Google sign-up failed", {
+        description: googleError.message ?? "Please try again.",
+      });
+    }
+    // On success BetterAuth redirects the browser to callbackURL ("/").
   };
 
   return (
@@ -195,7 +228,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <GoogleButton onClick={handleGoogle} />
+      <GoogleButton onClick={handleGoogle} loading={googleLoading} />
     </AuthShell>
   );
 }

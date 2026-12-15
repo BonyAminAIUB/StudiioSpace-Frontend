@@ -1,23 +1,43 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, Suspense, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Mail, Lock, ArrowRight } from "lucide-react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthInput } from "@/components/auth/auth-input";
 import { GoogleButton } from "@/components/auth/google-button";
+import { signIn, useSession } from "@/lib/auth-client";
 
-export default function LoginPage() {
+function safeCallback(raw: string | null): string {
+  if (!raw) return "/";
+  // Only allow same-origin relative paths to avoid open redirects.
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackURL = safeCallback(searchParams.get("callbackURL"));
+
+  const { data: session, isPending } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  // Already signed in (e.g. after a Google round-trip) → leave the page.
+  useEffect(() => {
+    if (!isPending && session?.user) {
+      router.replace(callbackURL);
+    }
+  }, [isPending, session?.user, callbackURL, router]);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!email.trim()) {
@@ -39,20 +59,44 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
 
-    // Simulated auth (no backend yet)
-    setTimeout(() => {
-      setSubmitting(false);
-      toast.success("Welcome back!", {
-        description: `Signed in as ${email}. Redirecting to Explore Studios…`,
-      });
-      setTimeout(() => router.push("/studios"), 900);
-    }, 700);
+    const { error: signInError } = await signIn.email({
+      email: email.trim(),
+      password,
+      rememberMe: true,
+      callbackURL,
+    });
+
+    setSubmitting(false);
+
+    if (signInError) {
+      const message =
+        signInError.message ?? "Unable to sign in with those credentials.";
+      setError(message);
+      toast.error("Login failed", { description: message });
+      return;
+    }
+
+    toast.success("Welcome back!", {
+      description: `Signed in as ${email}. Redirecting…`,
+    });
+    router.push(callbackURL);
+    router.refresh();
   };
 
-  const handleGoogle = () => {
-    toast.info("Google sign-in", {
-      description: "Social auth will connect to BetterAuth soon.",
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    const { error: googleError } = await signIn.social({
+      provider: "google",
+      callbackURL,
     });
+
+    if (googleError) {
+      setGoogleLoading(false);
+      toast.error("Google sign-in failed", {
+        description: googleError.message ?? "Please try again.",
+      });
+    }
+    // On success BetterAuth redirects the browser away from this page.
   };
 
   return (
@@ -100,6 +144,7 @@ export default function LoginPage() {
             placeholder="••••••••"
             autoComplete="current-password"
             value={password}
+            error={error && email.trim() && !password ? error : undefined}
             onChange={(e) => {
               setPassword(e.target.value);
               setError(null);
@@ -110,7 +155,7 @@ export default function LoginPage() {
               type="button"
               onClick={() =>
                 toast.info("Password reset", {
-                  description: "Reset emails will be sent once auth is connected.",
+                  description: "Reset emails will be sent once email delivery is configured.",
                 })
               }
               className="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-electric-amber transition-colors duration-state-change"
@@ -120,7 +165,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {error && (
+        {error && email.trim() && password && (
           <p role="alert" className="font-body text-body-sm text-error">
             {error}
           </p>
@@ -136,7 +181,21 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <GoogleButton onClick={handleGoogle} />
+      <GoogleButton onClick={handleGoogle} loading={googleLoading} />
     </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
+          <div className="w-full max-w-md h-96 rounded-xl bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline animate-pulse" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

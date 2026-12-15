@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 import {
   Building2,
   CalendarCheck,
@@ -14,6 +15,7 @@ import {
 
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -29,17 +31,78 @@ const USER_MENU_ITEMS = [
   { label: "My Bookings", href: "/my-bookings", icon: CalendarCheck },
 ] as const;
 
+function getInitials(name?: string | null, email?: string | null): string {
+  const source = name?.trim() || email?.trim() || "";
+  if (!source) return "SS";
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
 export function Navbar() {
   const pathname = usePathname();
+  const { data: session, isPending } = useSession();
+
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  const user = session?.user ?? null;
+  const isLoggedIn = Boolean(user);
+
+  // Close menus when the route changes (adjust-during-render pattern).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setUserMenuOpen(false);
+    setMobileOpen(false);
+  }
+
+  // Close the desktop dropdown on outside click.
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [userMenuOpen]);
 
   const isRouteActive = (href: string) => {
     if (href === "/") return pathname === "/";
     if (href.startsWith("/#")) return false;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+
+  const handleLogout = async () => {
+    setUserMenuOpen(false);
+    setMobileOpen(false);
+    const { error } = await signOut();
+    if (error) {
+      toast.error("Logout failed", {
+        description: error.message ?? "Please try again.",
+      });
+      return;
+    }
+    toast.success("Signed out", { description: "See you on the next shoot." });
+  };
+
+  const userAvatar = user?.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={user.image}
+      alt={user.name ?? "Account"}
+      className="w-7 h-7 rounded-full object-cover"
+    />
+  ) : (
+    <span className="w-7 h-7 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-md inline-flex items-center justify-center">
+      {getInitials(user?.name, user?.email)}
+    </span>
+  );
 
   return (
     <header className="sticky top-0 z-50 border-b border-light-outline dark:border-dark-outline bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md">
@@ -79,8 +142,17 @@ export function Navbar() {
 
           {/* Desktop Auth / User Menu */}
           <div className="hidden md:flex items-center gap-2">
-            {isLoggedIn ? (
-              <div className="relative">
+            {isPending ? (
+              /* Session resolving — avoid flashing Login/Register. */
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-2 animate-pulse"
+              >
+                <div className="h-9 w-24 rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card" />
+                <div className="h-9 w-24 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
+              </div>
+            ) : isLoggedIn ? (
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   aria-expanded={userMenuOpen}
@@ -88,11 +160,9 @@ export function Navbar() {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change"
                 >
-                  <span className="w-7 h-7 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-md inline-flex items-center justify-center">
-                    ML
-                  </span>
+                  {userAvatar}
                   <span className="hidden sm:inline font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                    Maya Lin
+                    {user?.name}
                   </span>
                   <svg
                     width="18"
@@ -103,7 +173,10 @@ export function Navbar() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="text-light-on-surface-muted dark:text-dark-on-surface-muted"
+                    className={cn(
+                      "text-light-on-surface-muted dark:text-dark-on-surface-muted transition-transform duration-state-change",
+                      userMenuOpen && "rotate-180"
+                    )}
                     aria-hidden="true"
                   >
                     <path d="m6 9 6 6 6-6" />
@@ -115,6 +188,14 @@ export function Navbar() {
                     role="menu"
                     className="absolute right-0 mt-2 w-56 rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card py-1.5 shadow-xl z-50"
                   >
+                    <div className="px-4 pb-2 mb-1 border-b border-light-outline dark:border-dark-outline">
+                      <p className="truncate font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                        {user?.name}
+                      </p>
+                      <p className="truncate font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        {user?.email}
+                      </p>
+                    </div>
                     {USER_MENU_ITEMS.map((item) => (
                       <Link
                         key={item.href}
@@ -131,10 +212,7 @@ export function Navbar() {
                     <button
                       type="button"
                       role="menuitem"
-                      onClick={() => {
-                        setIsLoggedIn(false);
-                        setUserMenuOpen(false);
-                      }}
+                      onClick={handleLogout}
                       className="w-full flex items-center gap-2.5 px-4 py-2 font-body text-body-sm text-error hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated text-left"
                     >
                       <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -223,18 +301,32 @@ export function Navbar() {
 
             {/* Auth Section */}
             <div className="border-t border-light-outline dark:border-dark-outline p-4 shrink-0">
-              {isLoggedIn ? (
+              {isPending ? (
+                <div aria-hidden="true" className="flex flex-col gap-2.5 animate-pulse">
+                  <div className="h-11 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
+                  <div className="h-11 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
+                </div>
+              ) : isLoggedIn ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-3 px-2 pb-2">
-                    <span className="w-9 h-9 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-md inline-flex items-center justify-center">
-                      ML
-                    </span>
+                    {user?.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.image}
+                        alt={user.name ?? "Account"}
+                        className="w-9 h-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="w-9 h-9 rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-md inline-flex items-center justify-center">
+                        {getInitials(user?.name, user?.email)}
+                      </span>
+                    )}
                     <div className="min-w-0">
                       <p className="truncate font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                        Maya Lin
+                        {user?.name}
                       </p>
                       <p className="truncate font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                        maya@example.com
+                        {user?.email}
                       </p>
                     </div>
                   </div>
@@ -251,10 +343,7 @@ export function Navbar() {
                   ))}
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsLoggedIn(false);
-                      setMobileOpen(false);
-                    }}
+                    onClick={handleLogout}
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded font-body text-body-sm text-error hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated text-left mt-1"
                   >
                     <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
