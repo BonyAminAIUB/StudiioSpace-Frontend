@@ -21,7 +21,11 @@ function safeCallback(raw: string | null): string {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackURL = safeCallback(searchParams.get("callbackURL"));
+  // Supports both `callbackURL` (BetterAuth convention) and `callbackUrl`
+  // (used by the booking widget's login prompt).
+  const callbackURL = safeCallback(
+    searchParams.get("callbackURL") ?? searchParams.get("callbackUrl")
+  );
 
   const { data: session, isPending } = useSession();
   const [email, setEmail] = useState("");

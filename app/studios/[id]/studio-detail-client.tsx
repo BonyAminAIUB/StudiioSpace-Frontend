@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import { ALL_STUDIOS } from "@/lib/mock-studios";
-import { getStudioDetail } from "@/lib/mock-studio-detail";
+import { toast } from "sonner";
+import { RotateCcw, TriangleAlert } from "lucide-react";
+
+import { ApiError, apiGet, normalizeStudio } from "@/lib/api";
+import { buildStudioDetail } from "@/lib/build-studio-detail";
+import type { StudioDetail } from "@/lib/mock-studio-detail";
 import { StudioGallery } from "@/components/studio-details/studio-gallery";
 import { StudioInfo } from "@/components/studio-details/studio-info";
 import { BookingWidget } from "@/components/studio-details/booking-widget";
 import { BookingModal } from "@/components/studio-details/booking-modal";
+import { StudioDetailsSkeleton } from "@/components/skeletons/studio-details-skeleton";
 
 interface BookingData {
   date: string;
@@ -18,98 +23,90 @@ interface BookingData {
   total: number;
 }
 
+type LoadState = "loading" | "ready" | "missing" | "error";
+
 interface StudioDetailClientProps {
   id: string;
 }
 
 export function StudioDetailClient({ id }: StudioDetailClientProps) {
-  const detail = getStudioDetail(id);
+  const [detail, setDetail] = useState<StudioDetail | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [attempt, setAttempt] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [booking, setBooking] = useState<BookingData | null>(null);
 
-  const studio = detail ?? ALL_STUDIOS.find((s) => s._id === id);
+  // Reset to the loading state when the id or a retry changes (render-time
+  // adjustment instead of a synchronous setState inside the effect).
+  const [prevRequest, setPrevRequest] = useState({ id, attempt });
+  if (prevRequest.id !== id || prevRequest.attempt !== attempt) {
+    setPrevRequest({ id, attempt });
+    setLoadState("loading");
+  }
 
-  if (!studio) {
+  useEffect(() => {
+    let cancelled = false;
+
+    apiGet<unknown>(`/api/studios/${id}`)
+      .then((doc) => {
+        if (cancelled) return;
+        setDetail(buildStudioDetail(normalizeStudio(doc)));
+        setLoadState("ready");
+      })
+      .catch((error: ApiError) => {
+        if (cancelled) return;
+        // Invalid or unknown ObjectId → real404 page.
+        if (error.status === 404 || error.status === 400) {
+          setLoadState("missing");
+          return;
+        }
+        setLoadState("error");
+        toast.error("Couldn't load this studio", { description: error.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, attempt]);
+
+  // Unknown studio → Next.js 404 (thrown during render, never in the effect).
+  if (loadState === "missing") {
     notFound();
   }
 
-  const fallbackDetail = !detail && studio
-    ? {
-        _id: studio._id,
-        title: studio.title,
-        subtitle: studio.spec ?? "Premium Creative Workspace",
-        category: studio.category,
-        hourlyRate: studio.hourlyRate,
-        rating: studio.rating,
-        reviewCount: studio.reviewCount ?? 0,
-        location: studio.location,
-        city: studio.location.split(", ").pop() ?? "",
-        state: "",
-        imageUrl: studio.imageUrl,
-        spec: studio.spec,
-        maxCapacity: studio.maxCapacity,
-        featured: studio.featured,
-        verified: true,
-        instantBook: true,
-        securityDeposit: 200,
-        host: {
-          name: "StudioSpace Host",
-          initials: "SS",
-          verified: true,
-          responseTime: "Responds within 30 mins",
-          bio: "Experienced studio host offering professional creative spaces for film, photo, and audio productions.",
-        },
-        specs: {
-          maxCapacity: `${studio.maxCapacity ?? 10} Crew`,
-          area: studio.spec ?? "—",
-          ceiling: "14 ft",
-          power: "100A 3-Phase",
-        },
-        overview: [
-          `${studio.title} is a professionally maintained ${studio.category.toLowerCase()} space designed for demanding creative productions. The room features controlled lighting, acoustic treatment, and full connectivity for modern workflows.`,
-          "Every booking includes access to our on-site support team, high-speed internet, and flexible load-in scheduling to keep your production on track.",
-        ],
-        gallery: [
-          { url: studio.imageUrl, alt: studio.title },
-          { url: studio.imageUrl, alt: `${studio.title} interior view` },
-          { url: studio.imageUrl, alt: `${studio.title} equipment setup` },
-          { url: studio.imageUrl, alt: `${studio.title} detail shot` },
-          { url: studio.imageUrl, alt: `${studio.title} alternate angle` },
-        ],
-        amenities: [
-          { label: "Professional Lighting", icon: "lightbulb" },
-          { label: "High-Speed Wi-Fi", icon: "wifi" },
-          { label: "Climate Control", icon: "wind" },
-          { label: "Freight Access", icon: "arrow-up-down" },
-          { label: "Green Room", icon: "door-open" },
-          { label: "Dedicated Parking", icon: "car" },
-        ],
-        reviewSummary: { average: studio.rating, total: studio.reviewCount ?? 0 },
-        reviews: [
-          {
-            author: "Alex Rivera",
-            initials: "AR",
-            role: "Producer",
-            date: "Nov 2026",
-            rating: studio.rating,
-            text: "Excellent space with great amenities. The host was responsive and the setup made our shoot day run smoothly.",
-          },
-          {
-            author: "Jordan Lee",
-            initials: "JL",
-            role: "Director",
-            date: "Oct 2026",
-            rating: studio.rating,
-            text: "Clean, well-equipped, and easy to access. Would definitely book again for future productions.",
-          },
-        ],
-      }
-    : null;
+  if (loadState === "loading" || !detail) {
+    return (
+      <div aria-busy="true" aria-label="Loading studio details">
+        <StudioDetailsSkeleton />
+      </div>
+    );
+  }
 
-  const activeDetail = detail ?? fallbackDetail;
-
-  if (!activeDetail) {
-    notFound();
+  if (loadState === "error") {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="max-w-lg mx-auto rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-8 text-center">
+          <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-error/10 text-error mb-4">
+            <TriangleAlert className="w-6 h-6" aria-hidden="true" />
+          </span>
+          <h1 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            We couldn&apos;t load this studio
+          </h1>
+          <p className="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted mt-2">
+            The StudioSpace API didn&apos;t respond. Check that the backend is
+            running, then try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
+          >
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const handleBook = (bookingData: BookingData) => {
@@ -120,24 +117,25 @@ export function StudioDetailClient({ id }: StudioDetailClientProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <StudioGallery
-        category={activeDetail.category}
-        title={activeDetail.title}
-        gallery={activeDetail.gallery}
+        category={detail.category}
+        title={detail.title}
+        gallery={detail.gallery}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: Studio Info */}
         <div className="lg:col-span-2">
-          <StudioInfo detail={activeDetail} />
+          <StudioInfo detail={detail} />
         </div>
 
         {/* Right: Booking Widget (sticky) */}
         <div className="lg:col-span-1">
           <div className="lg:sticky lg:top-24">
             <BookingWidget
-              hourlyRate={activeDetail.hourlyRate}
-              securityDeposit={activeDetail.securityDeposit}
-              instantBook={activeDetail.instantBook}
+              studioId={detail._id}
+              hourlyRate={detail.hourlyRate}
+              securityDeposit={detail.securityDeposit}
+              instantBook={detail.instantBook}
               onBook={handleBook}
             />
           </div>
@@ -149,7 +147,7 @@ export function StudioDetailClient({ id }: StudioDetailClientProps) {
         <BookingModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          studioTitle={`${activeDetail.title} — ${activeDetail.subtitle}`}
+          studioTitle={`${detail.title} — ${detail.subtitle}`}
           booking={booking}
         />
       )}

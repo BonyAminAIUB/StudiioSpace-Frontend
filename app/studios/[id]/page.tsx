@@ -1,18 +1,18 @@
 import { Suspense } from "react";
 import { StudioDetailClient } from "./studio-detail-client";
-import { ALL_STUDIOS } from "@/lib/mock-studios";
+import { StudioDetailsSkeleton } from "@/components/skeletons/studio-details-skeleton";
 
-export function generateStaticParams() {
-  return ALL_STUDIOS.map((studio) => ({ id: studio._id }));
-}
+/**
+ * Studio ids are MongoDB ObjectIds created at runtime, so this route has
+ * nothing to prerender: it renders on demand (blocking) and the client fetches
+ * the document from `GET /api/studios/:id`. Hence no `generateStaticParams`.
+ */
+export const instant = false;
 
 function StudioDetailLoader() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="animate-pulse flex flex-col gap-8">
-        <div className="h-10 w-64 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
-        <div className="h-96 rounded-lg bg-light-surface-elevated dark:bg-dark-surface-elevated" />
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-busy="true">
+      <StudioDetailsSkeleton />
     </div>
   );
 }

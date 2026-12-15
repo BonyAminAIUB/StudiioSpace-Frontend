@@ -19,7 +19,8 @@ export interface Review {
   text: string;
 }
 
-export interface StudioDetail extends Studio {
+/** Rich detail view-model — overrides the API's string fields with rich ones. */
+export interface StudioDetail extends Omit<Studio, "amenities" | "overview"> {
   subtitle: string;
   city: string;
   state: string;

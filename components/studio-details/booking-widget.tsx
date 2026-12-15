@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Calendar, Clock, Users, Zap, ChevronDown } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 
 interface BookingWidgetProps {
+  studioId: string;
   hourlyRate: number;
   securityDeposit: number;
   instantBook: boolean;
@@ -30,11 +34,15 @@ const CREW_OPTIONS = [
 ];
 
 export function BookingWidget({
+  studioId,
   hourlyRate,
   securityDeposit,
   instantBook,
   onBook,
 }: BookingWidgetProps) {
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
+
   const [date, setDate] = useState("2026-12-18");
   const [startTime, setStartTime] = useState("10:00 AM");
   const [duration, setDuration] = useState(4);
@@ -57,6 +65,18 @@ export function BookingWidget({
   }, [date]);
 
   const handleBook = () => {
+    // Session still resolving — don't judge the visitor yet.
+    if (isPending) return;
+
+    // Booking is only available to signed-in users: no session → no modal.
+    if (!session?.user) {
+      toast.error("Please log in to book a studio slot", {
+        description: "Sign in to reserve this studio and manage your bookings.",
+      });
+      router.push(`/login?callbackUrl=${encodeURIComponent(`/studios/${studioId}`)}`);
+      return;
+    }
+
     onBook({ date: formattedDate, startTime, duration, crewSize, subtotal, total });
   };
 
@@ -192,7 +212,8 @@ export function BookingWidget({
         <button
           type="button"
           onClick={handleBook}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
+          disabled={isPending}
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change disabled:opacity-60 disabled:pointer-events-none"
         >
           <Zap className="w-4 h-4" aria-hidden="true" />
           Book Workspace Now

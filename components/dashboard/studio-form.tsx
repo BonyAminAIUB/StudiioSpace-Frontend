@@ -11,8 +11,11 @@ import {
   BadgeCheck,
   Send,
   X,
+  Loader2,
 } from "lucide-react";
-import { AMENITY_OPTIONS, HOST_PROFILE } from "@/lib/mock-dashboard";
+import { AMENITY_OPTIONS } from "@/lib/mock-dashboard";
+import { apiPost } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_CHOICES = [
@@ -50,6 +53,7 @@ const inputCls =
 
 export function StudioForm({ mode, initialValues }: StudioFormProps) {
   const router = useRouter();
+  const { data: session } = useSession();
 
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [category, setCategory] = useState(initialValues?.category ?? CATEGORY_CHOICES[0]);
@@ -62,8 +66,22 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
   const [overview, setOverview] = useState(initialValues?.overview ?? "");
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Local blob URL shown while the ImgBB upload is in flight.
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
-  const imagePreview = imageUrl || FALLBACK_IMAGE;
+  // Owner identity comes from BetterAuth — locked, never editable.
+  const ownerName = session?.user?.name ?? "";
+  const ownerEmail = session?.user?.email ?? "";
+
+  const imagePreview = localPreview || imageUrl || FALLBACK_IMAGE;
+
+  const clearLocalPreview = () => {
+    setLocalPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  };
 
   const toggleAmenity = (amenity: string) => {
     setAmenities((prev) =>
@@ -73,7 +91,8 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
     );
   };
 
-  const handleFile = (file: File | undefined) => {
+  /** Uploads the chosen file to ImgBB and stores the returned URL. */
+  const handleFile = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Unsupported file", { description: "Please choose a PNG or JPG image." });
@@ -83,11 +102,54 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
       toast.error("File too large", { description: "Maximum size is 10MB." });
       return;
     }
-    setImageUrl(URL.createObjectURL(file));
-    toast.success("Photo attached", { description: file.name });
+
+    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+    if (!apiKey) {
+      toast.error("Image upload unavailable", {
+        description: "NEXT_PUBLIC_IMGBB_API_KEY is missing from the environment.",
+      });
+      return;
+    }
+
+    clearLocalPreview();
+    setLocalPreview(URL.createObjectURL(file));
+    setUploadingImage(true);
+
+    try {
+      const form = new FormData();
+      form.append("image", file);
+
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+        method: "POST",
+        body: form,
+      });
+      const json = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        data?: { display_url?: string; url?: string };
+        error?: { message?: string };
+      } | null;
+
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message ?? `Upload failed (status ${res.status}).`);
+      }
+
+      const remoteUrl = json.data?.display_url || json.data?.url;
+      if (!remoteUrl) throw new Error("ImgBB did not return an image URL.");
+
+      setImageUrl(remoteUrl);
+      clearLocalPreview();
+      toast.success("Photo uploaded", { description: file.name });
+    } catch (error) {
+      clearLocalPreview();
+      toast.error("Upload failed", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!title.trim()) {
@@ -103,21 +165,58 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
       return;
     }
 
-    setSubmitting(true);
-    // Simulated persistence — no backend yet
-    setTimeout(() => {
-      setSubmitting(false);
-      if (mode === "create") {
+    if (mode === "create") {
+      if (uploadingImage) {
+        toast.error("Photo still uploading", {
+          description: "Hang tight until the cover photo finishes uploading.",
+        });
+        return;
+      }
+      if (!imageUrl.trim()) {
+        toast.error("Cover photo required", {
+          description: "Upload a file or paste an image URL.",
+        });
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        await apiPost("/api/studios", {
+          title: title.trim(),
+          category,
+          hourlyRate: Number(hourlyRate),
+          securityDeposit: Number(securityDeposit || 0),
+          maxCapacity: Number(maxCapacity || 0),
+          location: location.trim(),
+          imageUrl: imageUrl.trim(),
+          amenities,
+          overview: overview.trim(),
+          ownerName,
+          ownerEmail,
+        });
+
         toast.success("Studio published!", {
           description: `"${title}" is now live on StudioSpace.`,
         });
         router.push("/my-listings");
-      } else {
-        toast.success("Listing updated!", {
-          description: `Changes to "${title}" have been saved.`,
+        router.refresh();
+      } catch (error) {
+        setSubmitting(false);
+        toast.error("Couldn't publish studio", {
+          description: error instanceof Error ? error.message : "Please try again.",
         });
-        router.push("/my-listings");
       }
+      return;
+    }
+
+    // Edit mode keeps the existing local-only save flow.
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      toast.success("Listing updated!", {
+        description: `Changes to "${title}" have been saved.`,
+      });
+      router.push("/my-listings");
     }, 700);
   };
 
@@ -246,10 +345,12 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
               onDrop={(e) => {
                 e.preventDefault();
                 setDragOver(false);
-                handleFile(e.dataTransfer.files?.[0]);
+                void handleFile(e.dataTransfer.files?.[0]);
               }}
+              aria-busy={uploadingImage}
               className={cn(
                 "flex flex-col items-center justify-center gap-2 h-36 rounded border-2 border-dashed cursor-pointer text-center px-4 transition-colors duration-state-change",
+                uploadingImage && "pointer-events-none opacity-75",
                 dragOver
                   ? "border-electric-amber bg-electric-amber/5"
                   : "border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:border-electric-amber"
@@ -260,16 +361,26 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
                 type="file"
                 accept="image/png,image/jpeg"
                 className="sr-only"
-                onChange={(e) => handleFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  void handleFile(file);
+                }}
               />
               <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-electric-amber/15 text-electric-amber">
-                <UploadCloud className="w-5 h-5" aria-hidden="true" />
+                {uploadingImage ? (
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <UploadCloud className="w-5 h-5" aria-hidden="true" />
+                )}
               </span>
               <span className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-                Drop studio cover photo or browse
+                {uploadingImage ? "Uploading to ImgBB…" : "Drop studio cover photo or browse"}
               </span>
               <span className="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                PNG or JPG up to 10MB (16:10 recommended)
+                {uploadingImage
+                  ? "This only takes a moment"
+                  : "PNG or JPG up to 10MB (16:10 recommended)"}
               </span>
             </label>
 
@@ -285,7 +396,10 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
                 <button
                   type="button"
                   aria-label="Remove selected photo"
-                  onClick={() => setImageUrl("")}
+                  onClick={() => {
+                    clearLocalPreview();
+                    setImageUrl("");
+                  }}
                   className="absolute top-2 right-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-dark-surface/85 backdrop-blur-md border border-dark-outline text-dark-on-surface hover:text-electric-amber transition-colors duration-state-change"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -302,7 +416,11 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
               id="image-url"
               type="url"
               value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              onChange={(e) => {
+                // A pasted URL replaces any in-flight upload preview.
+                clearLocalPreview();
+                setImageUrl(e.target.value);
+              }}
               placeholder="https://studiospace.io/media/luminary-cyc-loft.jpg"
               className={inputCls}
             />
@@ -374,8 +492,9 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
               <input
                 id="host-name"
                 type="text"
-                value={HOST_PROFILE.name}
+                value={ownerName}
                 readOnly
+                placeholder="Signed-in account name"
                 className={cn(inputCls, "cursor-not-allowed opacity-70")}
               />
             </div>
@@ -386,8 +505,9 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
               <input
                 id="host-email"
                 type="email"
-                value={HOST_PROFILE.email}
+                value={ownerEmail}
                 readOnly
+                placeholder="Signed-in account email"
                 className={cn(inputCls, "cursor-not-allowed opacity-70")}
               />
             </div>
@@ -405,10 +525,14 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
         </Link>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploadingImage}
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change disabled:opacity-60 disabled:pointer-events-none"
         >
-          <Send className="w-4 h-4" aria-hidden="true" />
+          {submitting ? (
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="w-4 h-4" aria-hidden="true" />
+          )}
           {submitting
             ? "Saving…"
             : mode === "create"

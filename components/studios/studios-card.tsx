@@ -77,7 +77,8 @@ export function StudiosCard({ studio }: StudiosCardProps) {
               </span>
             </span>
             <span className="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
-              {studio.spec}
+              {studio.spec ??
+                (studio.maxCapacity ? `${studio.maxCapacity} guests` : "—")}
             </span>
           </div>
           <Link
