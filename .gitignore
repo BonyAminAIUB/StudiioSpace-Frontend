@@ -29,7 +29,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (সিকিউরিটির জন্য সবচেয়ে জরুরি)
+# env files 
 .env*
 !.env.example
 

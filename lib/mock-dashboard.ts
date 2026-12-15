@@ -52,7 +52,7 @@ export const MY_LISTINGS: ListingItem[] = [
     rating: 4.9,
     location: "Arts District, Los Angeles",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCdQteKUYtBdYLwo7Dul983Px7ZeQYXuHIFW_UAH8bAazDNScBaPlJSgvdELXtKEAJipiRxUJmEkEf4l9EEBteHfQP4MI4RBpJBgdyBkq9gVHadUHujx2D4qyLhX4fZUCgKygOBXFa5WUKlcm4FhWS9IMCGa3ps41NEtIa2EPfxh5LCSWGHVv52c22I9r-QT7Qserfj2HUOAWvUmO3u4aFC1X6X9ql0GAv6kqb0TdxGB-0tm9A5y5u5XaiLu3bN",
+      "/studios/luminary-cyc-loft.jpg",
   },
   {
     id: "3",
@@ -63,7 +63,7 @@ export const MY_LISTINGS: ListingItem[] = [
     rating: 4.8,
     location: "East Austin, Austin",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrAIuV0ZdhQzr0d37yMlPRkIB8VznDaixXXVL5RqyPMTkXkm0dOTjuJFZMOOPycqJ0it5-gLaJAmLn0xTPqaBpLMBO30qxSsupKP9AfDiQJ61VLh-plRO8-l2b8fCGjUrQBB8aisrSyT7JSvs-7iZwmO2vc_qQu4nw8nCeeoyOzLXqCBFSWpL9AHr-SqQXHlxqWOHKVc9kICmh-qMdCleGUy9IWmpfn0KDs53fnzT1bCYHR9u__DE8sCGxY",
+      "/studios/echo-chamber-pod-suite.jpg",
   },
   {
     id: "7",
@@ -74,7 +74,7 @@ export const MY_LISTINGS: ListingItem[] = [
     rating: 4.9,
     location: "Dogpatch, San Francisco",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCoXS3YPPdBxoL5WXhcfWF0mSYWBteNN-jXszdU6JWdmzEDIFJ84hj1L96_8B_Z5wvALcw_IVCslkaOgEmY4rJR9Wm3keCaOOeOUZmaWvrDSSn60yNWaeyM7M190lUzePgn-rTUY6EPkA2QxxYD4g4cPw2h3Lyb0KR1AwFGsqt16VCe998RlepecrsCoKhp7jUnGf7nF7sRTBJ1Iqw3eTcB7Y6Ps0A8KSG4n0We8Lp63uDYyB6eh3uwq8I",
+      "/studios/glasshouse-daylight-loft.jpg",
   },
 ];
 
@@ -85,7 +85,7 @@ export const MY_BOOKINGS: BookingItem[] = [
     title: "Luminary Cyc Loft",
     location: "Arts District, Los Angeles",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCdQteKUYtBdYLwo7Dul983Px7ZeQYXuHIFW_UAH8bAazDNScBaPlJSgvdELXtKEAJipiRxUJmEkEf4l9EEBteHfQP4MI4RBpJBgdyBkq9gVHadUHujx2D4qyLhX4fZUCgKygOBXFa5WUKlcm4FhWS9IMCGa3ps41NEtIa2EPfxh5LCSWGHVv52c22I9r-QT7Qserfj2HUOAWvUmO3u4aFC1X6X9ql0GAv6kqb0TdxGB-0tm9A5y5u5XaiLu3bN",
+      "/studios/luminary-cyc-loft.jpg",
     status: "Confirmed",
     date: "Dec 20, 2026",
     time: "10:00 AM – 2:00 PM",
@@ -100,7 +100,7 @@ export const MY_BOOKINGS: BookingItem[] = [
     title: "Velvet Stage 4",
     location: "Greenpoint, Brooklyn",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCg51tukkTVVImxEIDvp_WsRF7KFZ-HG8BqH5XUkb32aMFE45QPaN_-gzPxW7jwwAprOFgY7UHfHehXp4C9_k5Zi2yDpoYhWgyRTGWt4IvWZa9T7-_Tpw26yOcqUY7BnUQgWj_xEryzrs4IrBG12cKsYVgX8smL-f7VHRtYj14CQfPTt8bxCCpKxxsNM0REEkEBJU0w5Vf2LGNtQaUZw6yge6jHKQaNUQ6d87W-whGMoDHTHHlUijNu3yCmqj-6",
+      "/studios/velvet-stage-4.jpg",
     status: "Pending",
     date: "Dec 27, 2026",
     time: "9:00 AM – 3:00 PM",
@@ -115,7 +115,7 @@ export const MY_BOOKINGS: BookingItem[] = [
     title: "Analog Vault Studios",
     location: "Berry Hill, Nashville",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrDgrJsarysMoPpvbjZRGJ9hCYXuBl6CqnILpR26d6AMhZzRLoDoYel2QyaUdGbcjcjKInOARxQQpXM3FDfRnqDI71G5OH3uBVvXBE_EZarGlUzzZJBUP9buDO_9h08jLGjkpiTsr_uFhOwsn-HnJM-uTnvMZwww_bZSVI4YOs2U9AgGa5PyzfrKU9VXLWzwXIBKQnTQMTUaSW8vsMo56Q22VwFfYfl_ZoK-Kwp_Yc-IUSjkl9SkcNPAFWOFWnqQ",
+      "/studios/analog-vault-studios.jpg",
     status: "Completed",
     date: "Nov 14, 2026",
     time: "1:00 PM – 5:00 PM",
@@ -130,7 +130,7 @@ export const MY_BOOKINGS: BookingItem[] = [
     title: "Echo Chamber Pod Suite",
     location: "East Austin, Austin",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrAIuV0ZdhQzr0d37yMlPRkIB8VznDaixXXVL5RqyPMTkXkm0dOTjuJFZMOOPycqJ0it5-gLaJAmLn0xTPqaBpLMBO30qxSsupKP9AfDiQJ61VLh-plRO8-l2b8fCGjUrQBB8aisrSyT7JSvs-7iZwmO2vc_qQu4nw8nCeeoyOzLXqCBFSWpL9AHr-SqQXHlxqWOHKVc9kICmh-qMdCleGUy9IWmpfn0KDs53fnzT1bCYHR9u__DE8sCGxY",
+      "/studios/echo-chamber-pod-suite.jpg",
     status: "Cancelled",
     date: "Oct 29, 2026",
     time: "3:00 PM – 5:00 PM",

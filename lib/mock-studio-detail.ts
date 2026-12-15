@@ -63,7 +63,7 @@ export const STUDIO_DETAILS: Record<string, StudioDetail> = {
     city: "Los Angeles",
     state: "CA",
     imageUrl:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCdQteKUYtBdYLwo7Dul983Px7ZeQYXuHIFW_UAH8bAazDNScBaPlJSgvdELXtKEAJipiRxUJmEkEf4l9EEBteHfQP4MI4RBpJBgdyBkq9gVHadUHujx2D4qyLhX4fZUCgKygOBXFa5WUKlcm4FhWS9IMCGa3ps41NEtIa2EPfxh5LCSWGHVv52c22I9r-QT7Qserfj2HUOAWvUmO3u4aFC1X6X9ql0GAv6kqb0TdxGB-0tm9A5y5u5XaiLu3bN",
+      "/studios/luminary-cyc-loft.jpg",
     spec: "2,400 sq ft",
     maxCapacity: 25,
     featured: true,
@@ -89,27 +89,27 @@ export const STUDIO_DETAILS: Record<string, StudioDetail> = {
     ],
     gallery: [
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrCdQteKUYtBdYLwo7Dul983Px7ZeQYXuHIFW_UAH8bAazDNScBaPlJSgvdELXtKEAJipiRxUJmEkEf4l9EEBteHfQP4MI4RBpJBgdyBkq9gVHadUHujx2D4qyLhX4fZUCgKygOBXFa5WUKlcm4FhWS9IMCGa3ps41NEtIa2EPfxh5LCSWGHVv52c22I9r-QT7Qserfj2HUOAWvUmO3u4aFC1X6X9ql0GAv6kqb0TdxGB-0tm9A5y5u5XaiLu3bN",
+        url: "/studios/luminary-cyc-loft.jpg",
         alt: "Main cyclorama stage with model and photographer",
       },
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrCoXS3YPPdBxoL5WXhcfWF0mSYWBteNN-jXszdU6JWdmzEDIFJ84hj1L96_8B_Z5wvALcw_IVCslkaOgEmY4rJR9Wm3keCaOOeOUZmaWvrDSSn60yNWaeyM7M190lUzePgn-rTUY6EPkA2QxxYD4g4cPw2h3Lyb0KR1AwFGsqt16VCe998RlepecrsCoKhp7jUnGf7nF7sRTBJ1Iqw3eTcB7Y6Ps0A8KSG4n0We8Lp63uDYyB6eh3uwq8I",
+        url: "/studios/glasshouse-daylight-loft.jpg",
         alt: "Lighting equipment setup on cyc wall",
       },
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrDgrJsarysMoPpvbjZRGJ9hCYXuBl6CqnILpR26d6AMhZzRLoDoYel2QyaUdGbcjcjKInOARxQQpXM3FDfRnqDI71G5OH3uBVvXBE_EZarGlUzzZJBUP9buDO_9h08jLGjkpiTsr_uFhOwsn-HnJM-uTnvMZwww_bZSVI4YOs2U9AgGa5PyzfrKU9VXLWzwXIBKQnTQMTUaSW8vsMo56Q22VwFfYfl_ZoK-Kwp_Yc-IUSjkl9SkcNPAFWOFWnqQ",
+        url: "/studios/analog-vault-studios.jpg",
         alt: "Industrial windows and natural light",
       },
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrBt2Ssr7eP3kBz7zpUMo4AS88-ii-J7DrnipnlKZwbHY4vJ3OvOS1x9RYpjYkBjkqNIcBTUlKj_wgLUhWFuoP_tLoHA6XXRU361WxrekYGpkfRrF6fsWg8ojGB5lMQxD1kSRGa-hugby8eN6TAxBjZQ7dIb8CmSFdAcFjbtk0lHwQnXotFSKgpLG8qOqeLtt9GaObm4zn8_utVGHuTQK4R115B5e7sQp8i4RFTYzeidvzve-bbSqyYrbIpPMg",
+        url: "/studios/foundry-north-workshop.jpg",
         alt: "Green room and makeup station",
       },
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrCzpLQVKXeh1RO_9TKhQPQVW7a_8hELjABAotgtRF4LTOyn-ghjAD6GQx7lxA3qmWUpoYyWnMC0l6ObwykRdH9cedDi1-aKbYIVixlLF0HpjQMVbw-frl6M9_jzT0GbGTko0YmwXnhIn6K1jNVrVBxQEzSloFjdyUhC_62vLLftDvr66IYrI6uW8Jpc6Pb5iycGD8xV1d3-WibY0FHDmKByfa0TZnyf1pwoNW8vDE-uTNKrPrYC10LASNVh2_Y",
+        url: "/studios/monolith-synth-lab.jpg",
         alt: "Wardrobe and styling area",
       },
       {
-        url: "https://lh3.googleusercontent.com/aida/ALJJyrDY0zycg8PxrAyKGjKWCEC_AoPzcDsvuk4eLyWSZUBfeXbTDvwzFWRbS5onW7U0SNSthmANlgCBrfGeV23eC0aPtFSoSrb-Nyv8Ec4HudM-Hy89wEZupfckh4jGK6S8A5A2Yral0pTich06OXwpasX6ocOm3fOeusqPl5AwC4-gagfLUcP1-MSDx3rJwES5DUWhyqgFCrJ-gbJsRHv0G1OlJNTslpf0veZDecAvFBNZ_3wTeSghXcEizllW",
+        url: "/studios/neon-prism-stage.jpg",
         alt: "Exterior loading bay and freight access",
       },
     ],

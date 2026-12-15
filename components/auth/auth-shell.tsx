@@ -1,7 +1,7 @@
 import { BrandLogo } from "@/components/shared/brand-logo";
 
-const PANEL_IMAGE =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCdQteKUYtBdYLwo7Dul983Px7ZeQYXuHIFW_UAH8bAazDNScBaPlJSgvdELXtKEAJipiRxUJmEkEf4l9EEBteHfQP4MI4RBpJBgdyBkq9gVHadUHujx2D4qyLhX4fZUCgKygOBXFa5WUKlcm4FhWS9IMCGa3ps41NEtIa2EPfxh5LCSWGHVv52c22I9r-QT7Qserfj2HUOAWvUmO3u4aFC1X6X9ql0GAv6kqb0TdxGB-0tm9A5y5u5XaiLu3bN";
+// Local asset (the original Google CDN URL permanently redirects to sign-in).
+const PANEL_IMAGE = "/hero/soundstage.jpg";
 
 interface AuthShellProps {
   headline: string;
@@ -23,7 +23,7 @@ export function AuthShell({ headline, subtext, quote, children }: AuthShellProps
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={PANEL_IMAGE}
-          alt="Production studio with cyclorama lighting"
+          alt="Sound stage with overhead lighting truss"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div
