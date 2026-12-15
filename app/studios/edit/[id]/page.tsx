@@ -1,75 +1,28 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { StudioForm, type StudioFormValues } from "@/components/dashboard/studio-form";
-import { ALL_STUDIOS } from "@/lib/mock-studios";
-import { MY_LISTINGS } from "@/lib/mock-dashboard";
+import { EditStudioClient } from "./edit-studio-client";
+import { EditStudioSkeleton } from "@/components/skeletons/edit-studio-skeleton";
 
 export const metadata = {
   title: "Edit Studio",
 };
 
-// Only the user's own listings are editable — mirrors the My Listings table.
-export function generateStaticParams() {
-  return MY_LISTINGS.map((listing) => ({ id: listing.id }));
-}
+/**
+ * Runtime ObjectIds can't be prerendered, so this route renders on demand
+ * (blocking) instead of building a static shell — documented opt-out under
+ * Cache Components (`dist/docs/01-app/02-guides/instant-navigation.md`).
+ */
+export const instant = false;
 
-function buildInitialValues(id: string): StudioFormValues | null {
-  const studio = ALL_STUDIOS.find((s) => s._id === id);
-  const listing = MY_LISTINGS.find((l) => l.id === id);
-
-  if (!studio && !listing) return null;
-
-  const title = studio?.title ?? listing?.title ?? "";
-  const location = studio?.location ?? listing?.location ?? "";
-
-  return {
-    title,
-    category: studio?.category ?? listing?.category ?? "Photo Studios",
-    hourlyRate: String(studio?.hourlyRate ?? listing?.hourlyRate ?? ""),
-    securityDeposit: String(listing?.deposit ?? 200),
-    maxCapacity: String(studio?.maxCapacity ?? 25),
-    location:
-      location === "Arts District, Los Angeles"
-        ? "742 Mateo St, Arts District, Los Angeles, CA"
-        : location,
-    imageUrl: studio?.imageUrl ?? listing?.imageUrl ?? "",
-    amenities: ["Cyclorama Wall", "Lighting Rig", "High-Speed Wi-Fi", "Makeup Vanity"],
-    overview:
-      "Describe ceiling height, power tie-ins, load-in access, blackout curtains, and included grip equipment…",
-  };
-}
-
-function EditStudioForm({ id }: { id: string }) {
-  const initialValues = buildInitialValues(id);
-
-  if (!initialValues) {
-    notFound();
-  }
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <StudioForm mode="edit" initialValues={initialValues} />
-    </div>
-  );
-}
-
-function EditStudioLoader() {
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="animate-pulse flex flex-col gap-6 max-w-4xl mx-auto">
-        <div className="h-9 w-72 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
-        <div className="h-6 w-96 max-w-full rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
-        <div className="h-80 rounded-lg bg-light-surface-card dark:bg-dark-surface-card" />
-      </div>
-    </div>
-  );
-}
-
+/**
+ * Studio ids are MongoDB ObjectIds created at runtime, so there is nothing to
+ * prerender at build time: the route resolves on demand and the client fetches
+ * the document from `GET /api/studios/:id` (hence no `generateStaticParams`).
+ */
 async function EditStudioRoute({ idPromise }: { idPromise: Promise<string> }) {
   const id = await idPromise;
-  return <EditStudioForm id={id} />;
+  return <EditStudioClient id={id} />;
 }
 
 export default function EditStudioPage({
@@ -83,9 +36,11 @@ export default function EditStudioPage({
     <>
       <DashboardNav />
       <ProtectedRoute>
-        <Suspense fallback={<EditStudioLoader />}>
-          <EditStudioRoute idPromise={idPromise} />
-        </Suspense>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <Suspense fallback={<EditStudioSkeleton />}>
+            <EditStudioRoute idPromise={idPromise} />
+          </Suspense>
+        </div>
       </ProtectedRoute>
     </>
   );

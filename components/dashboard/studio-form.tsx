@@ -14,7 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { AMENITY_OPTIONS } from "@/lib/mock-dashboard";
-import { apiPost } from "@/lib/api";
+import { apiPatch, apiPost } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +44,13 @@ export interface StudioFormValues {
 interface StudioFormProps {
   mode: "create" | "edit";
   initialValues?: StudioFormValues;
+  /** Mongo ObjectId of the studio being edited (edit mode). */
+  studioId?: string;
+  /**
+   * Owner shown read-only in edit mode — taken from the fetched document so
+   * the form reflects the listing's actual host. Falls back to the session.
+   */
+  initialOwner?: { name?: string; email?: string };
 }
 
 const labelCls =
@@ -51,7 +58,12 @@ const labelCls =
 const inputCls =
   "w-full px-3.5 py-2.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted font-body text-body-sm focus:outline-none focus:ring-2 focus:ring-electric-amber transition-colors duration-state-change";
 
-export function StudioForm({ mode, initialValues }: StudioFormProps) {
+export function StudioForm({
+  mode,
+  initialValues,
+  studioId,
+  initialOwner,
+}: StudioFormProps) {
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -70,9 +82,10 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  // Owner identity comes from BetterAuth — locked, never editable.
-  const ownerName = session?.user?.name ?? "";
-  const ownerEmail = session?.user?.email ?? "";
+  // Owner identity is read-only: the fetched document's owner in edit mode,
+  // the signed-in account (BetterAuth) when creating. Never editable.
+  const ownerName = initialOwner?.name ?? session?.user?.name ?? "";
+  const ownerEmail = initialOwner?.email ?? session?.user?.email ?? "";
 
   const imagePreview = localPreview || imageUrl || FALLBACK_IMAGE;
 
@@ -165,59 +178,65 @@ export function StudioForm({ mode, initialValues }: StudioFormProps) {
       return;
     }
 
-    if (mode === "create") {
-      if (uploadingImage) {
-        toast.error("Photo still uploading", {
-          description: "Hang tight until the cover photo finishes uploading.",
-        });
-        return;
-      }
-      if (!imageUrl.trim()) {
-        toast.error("Cover photo required", {
-          description: "Upload a file or paste an image URL.",
-        });
-        return;
-      }
-
-      setSubmitting(true);
-      try {
-        await apiPost("/api/studios", {
-          title: title.trim(),
-          category,
-          hourlyRate: Number(hourlyRate),
-          securityDeposit: Number(securityDeposit || 0),
-          maxCapacity: Number(maxCapacity || 0),
-          location: location.trim(),
-          imageUrl: imageUrl.trim(),
-          amenities,
-          overview: overview.trim(),
-          ownerName,
-          ownerEmail,
-        });
-
-        toast.success("Studio published!", {
-          description: `"${title}" is now live on StudioSpace.`,
-        });
-        router.push("/my-listings");
-        router.refresh();
-      } catch (error) {
-        setSubmitting(false);
-        toast.error("Couldn't publish studio", {
-          description: error instanceof Error ? error.message : "Please try again.",
-        });
-      }
+    // Both modes need a finished upload and a real cover photo.
+    if (uploadingImage) {
+      toast.error("Photo still uploading", {
+        description: "Hang tight until the cover photo finishes uploading.",
+      });
+      return;
+    }
+    if (!imageUrl.trim()) {
+      toast.error("Cover photo required", {
+        description: "Upload a file or paste an image URL.",
+      });
       return;
     }
 
-    // Edit mode keeps the existing local-only save flow.
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      toast.success("Listing updated!", {
-        description: `Changes to "${title}" have been saved.`,
-      });
+    try {
+      const payload = {
+        title: title.trim(),
+        category,
+        hourlyRate: Number(hourlyRate),
+        securityDeposit: Number(securityDeposit || 0),
+        maxCapacity: Number(maxCapacity || 0),
+        location: location.trim(),
+        imageUrl: imageUrl.trim(),
+        amenities,
+        overview: overview.trim(),
+      };
+
+      if (mode === "create") {
+        await apiPost("/api/studios", { ...payload, ownerName, ownerEmail });
+        toast.success("Studio published!", {
+          description: `"${title}" is now live on StudioSpace.`,
+        });
+      } else {
+        if (!studioId) {
+          setSubmitting(false);
+          toast.error("Missing studio id", {
+            description: "Reload the page and try again.",
+          });
+          return;
+        }
+        await apiPatch(`/api/studios/${studioId}`, payload);
+        toast.success("Listing updated!", {
+          description: `Changes to "${title}" have been saved.`,
+        });
+      }
+
       router.push("/my-listings");
-    }, 700);
+      router.refresh();
+    } catch (error) {
+      setSubmitting(false);
+      toast.error(
+        mode === "create" ? "Couldn't publish studio" : "Couldn't update listing",
+        {
+          description:
+            error instanceof Error ? error.message : "Please try again.",
+        }
+      );
+    }
   };
 
   return (

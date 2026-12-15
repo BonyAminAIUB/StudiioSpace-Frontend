@@ -61,6 +61,39 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
+/**
+ * Authenticated GET against the backend (e.g. `/api/my-listings/:email`,
+ * whose route is behind `verifyToken`).
+ */
+export async function apiGetAuth<T>(path: string): Promise<T> {
+  const auth = await getAuthHeaders();
+  return request<T>(path, {
+    credentials: auth.credentials,
+    headers: { ...auth.headers, Accept: "application/json" },
+  });
+}
+
+/** Authenticated PATCH against the backend (edit studio, cancel booking…). */
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const auth = await getAuthHeaders();
+  return request<T>(path, {
+    method: "PATCH",
+    credentials: auth.credentials,
+    headers: { ...auth.headers, Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Authenticated DELETE against the backend (remove a listing…). */
+export async function apiDelete<T>(path: string): Promise<T> {
+  const auth = await getAuthHeaders();
+  return request<T>(path, {
+    method: "DELETE",
+    credentials: auth.credentials,
+    headers: { ...auth.headers, Accept: "application/json" },
+  });
+}
+
 const KNOWN_CATEGORIES: StudioCategoryName[] = [
   "Photo Studios",
   "Sound Stages",
