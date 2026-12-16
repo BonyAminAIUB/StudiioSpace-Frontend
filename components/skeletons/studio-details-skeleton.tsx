@@ -15,12 +15,12 @@ export function StudioDetailsSkeleton() {
 
       {/* Bento gallery: 2 cols main + 2x2 side */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 rounded-lg overflow-hidden mb-8">
-        <div className="lg:col-span-2 aspect-[16/10] lg:aspect-auto lg:min-h-[420px] bg-light-surface-elevated dark:bg-dark-surface-elevated" />
+        <div className="lg:col-span-2 aspect-16/10 lg:aspect-auto lg:min-h-105 bg-light-surface-elevated dark:bg-dark-surface-elevated" />
         <div className="grid grid-cols-2 gap-2">
           {Array.from({ length: 4 }, (_, i) => (
             <div
               key={i}
-              className={`aspect-[4/3] lg:aspect-auto lg:h-full bg-light-surface-elevated dark:bg-dark-surface-elevated ${
+              className={`aspect-4/3 lg:aspect-auto lg:h-full bg-light-surface-elevated dark:bg-dark-surface-elevated ${
                 i === 3 ? "col-span-2 lg:col-span-1" : ""
               }`}
             />

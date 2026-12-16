@@ -62,7 +62,7 @@ export function StudiosPagination({
               aria-current={page === currentPage ? "page" : undefined}
               onClick={() => onPageChange(page)}
               className={cn(
-                "min-w-[36px] h-9 inline-flex items-center justify-center rounded font-label text-label-lg transition-colors duration-state-change",
+                "min-w-9 h-9 inline-flex items-center justify-center rounded font-label text-label-lg transition-colors duration-state-change",
                 page === currentPage
                   ? "bg-electric-amber text-dark-on-primary"
                   : "text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated"

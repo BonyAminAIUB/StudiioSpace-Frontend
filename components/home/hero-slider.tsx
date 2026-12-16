@@ -25,12 +25,12 @@ export function HeroSlider() {
 
   const slide = slides[currentSlide];
 
+  const newLocal = "relative min-h-135 lg:min-h-[620px] flex items-center";
   return (
     <section
       aria-label="Featured Studio Environments"
-      className="relative w-full overflow-hidden border-b border-light-outline dark:border-dark-outline bg-dark-surface"
-    >
-      <div className="relative min-h-[540px] lg:min-h-[620px] flex items-center">
+      className="relative w-full overflow-hidden border-b border-light-outline dark:border-dark-outline bg-dark-surface">
+      <div className={newLocal}>
         {/* Slide Images */}
         <div className="absolute inset-0">
           {slides.map((s, i) => (
@@ -51,7 +51,7 @@ export function HeroSlider() {
             </div>
           ))}
           {/* Scrim for text contrast */}
-          <div className="absolute inset-0 bg-dark-surface/80 md:bg-transparent md:bg-gradient-to-r md:from-dark-surface/95 md:via-dark-surface/85 md:to-dark-surface/45" />
+          <div className="absolute inset-0 bg-dark-surface/80 md:bg-transparent md:bg-linear-to-r md:from-dark-surface/95 md:via-dark-surface/85 md:to-dark-surface/45" />
         </div>
 
         {/* Hero Content */}
@@ -76,7 +76,7 @@ export function HeroSlider() {
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change"
               >
                 Explore Studios
-                <ChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                <ChevronRight className="w-4.5 h-4.5" aria-hidden="true" />
               </a>
               <a
                 href="#host-guarantee"

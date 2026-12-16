@@ -16,7 +16,7 @@ export function StudiosCard({ studio }: StudiosCardProps) {
   return (
     <article className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col">
       {/* Image */}
-      <div className="relative aspect-[16/10] bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
+      <div className="relative aspect-16/10 bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={studio.imageUrl}
@@ -38,7 +38,7 @@ export function StudiosCard({ studio }: StudiosCardProps) {
           }`}
         >
           <Heart
-            className="w-[18px] h-[18px]"
+            className="w-4.5 h-4.5"
             fill={saved ? "currentColor" : "none"}
             aria-hidden="true"
           />

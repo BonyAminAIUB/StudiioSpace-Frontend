@@ -70,7 +70,7 @@ export function StudioGallery({ studioId, category, title, gallery }: StudioGall
       {/* Bento Gallery */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 rounded-lg overflow-hidden">
         {/* Main Image */}
-        <div className="lg:col-span-2 relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px] bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
+        <div className="lg:col-span-2 relative aspect-16/10 lg:aspect-auto lg:min-h-105 bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={mainImage.url}
@@ -84,7 +84,7 @@ export function StudioGallery({ studioId, category, title, gallery }: StudioGall
           {sideImages.map((img, i) => (
             <div
               key={i}
-              className={`relative aspect-[4/3] lg:aspect-auto lg:h-full bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden ${
+              className={`relative aspect-4/3 lg:aspect-auto lg:h-full bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden ${
                 i === sideImages.length - 1 ? "col-span-2 lg:col-span-1" : ""
               }`}
             >

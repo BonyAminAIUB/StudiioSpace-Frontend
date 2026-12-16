@@ -5,7 +5,7 @@ export function StudioCardSkeleton() {
       className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col animate-pulse"
     >
       {/* Image box — 16:10 */}
-      <div className="aspect-[16/10] bg-light-surface-elevated dark:bg-dark-surface-elevated" />
+      <div className="aspect-16/10 bg-light-surface-elevated dark:bg-dark-surface-elevated" />
 
       {/* Content */}
       <div className="p-5 flex-1 flex flex-col justify-between gap-3">

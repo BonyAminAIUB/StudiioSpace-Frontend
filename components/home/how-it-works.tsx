@@ -49,7 +49,7 @@ export function HowItWorks() {
             className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-6 flex flex-col gap-4"
           >
             <span className="inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-electric-amber">
-              <step.icon className="w-[22px] h-[22px]" aria-hidden="true" />
+              <step.icon className="w-5.5 h-5.5" aria-hidden="true" />
             </span>
             <div className="flex flex-col gap-1.5">
               <h3 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">

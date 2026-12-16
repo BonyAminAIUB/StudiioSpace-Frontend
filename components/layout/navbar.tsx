@@ -204,7 +204,7 @@ export function Navbar() {
                         onClick={() => setUserMenuOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated"
                       >
-                        <item.icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                        <item.icon className="w-4.5 h-4.5" aria-hidden="true" />
                         {item.label}
                       </Link>
                     ))}
@@ -215,7 +215,7 @@ export function Navbar() {
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2.5 px-4 py-2 font-body text-body-sm text-error hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated text-left"
                     >
-                      <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
+                      <LogOut className="w-4.5 h-4.5" aria-hidden="true" />
                       Logout
                     </button>
                   </div>
@@ -337,7 +337,7 @@ export function Navbar() {
                       onClick={() => setMobileOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2.5 rounded font-body text-body-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated"
                     >
-                      <item.icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                      <item.icon className="w-4.5 h-4.5" aria-hidden="true" />
                       {item.label}
                     </Link>
                   ))}
@@ -346,7 +346,7 @@ export function Navbar() {
                     onClick={handleLogout}
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded font-body text-body-sm text-error hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated text-left mt-1"
                   >
-                    <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
+                    <LogOut className="w-4.5 h-4.5" aria-hidden="true" />
                     Logout
                   </button>
                 </div>

@@ -16,7 +16,7 @@ export function StudioCard({ studio }: StudioCardProps) {
   return (
     <article className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline overflow-hidden flex flex-col">
       {/* Image */}
-      <div className="relative aspect-[16/10] bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
+      <div className="relative aspect-16/10 bg-light-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={studio.imageUrl}
@@ -38,7 +38,7 @@ export function StudioCard({ studio }: StudioCardProps) {
           }`}
         >
           <Heart
-            className="w-[18px] h-[18px]"
+            className="w-4.5 h-4.5"
             fill={saved ? "currentColor" : "none"}
             aria-hidden="true"
           />
@@ -54,7 +54,7 @@ export function StudioCard({ studio }: StudioCardProps) {
             </h3>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-surface-elevated dark:bg-dark-surface-elevated font-label text-label-md tabular-nums shrink-0">
               <Star
-                className="w-[14px] h-[14px] text-electric-amber"
+                className="w-3.5 h-3.5 text-electric-amber"
                 fill="currentColor"
                 aria-hidden="true"
               />

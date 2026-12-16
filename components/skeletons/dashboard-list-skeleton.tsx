@@ -81,7 +81,7 @@ export function DashboardListSkeleton({
               key={i}
               className="rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6"
             >
-              <div className="w-full sm:w-40 lg:h-24 aspect-[16/10] lg:aspect-auto rounded bg-light-surface-elevated dark:bg-dark-surface-elevated shrink-0" />
+              <div className="w-full sm:w-40 lg:h-24 aspect-16/10 lg:aspect-auto rounded bg-light-surface-elevated dark:bg-dark-surface-elevated shrink-0" />
               <div className="flex-1 flex flex-col gap-2.5">
                 <div className="flex items-center gap-3">
                   <div className="h-5 w-44 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
@@ -93,7 +93,7 @@ export function DashboardListSkeleton({
                   <div className="h-3.5 w-44 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
                 </div>
               </div>
-              <div className="flex flex-row lg:flex-col items-start lg:items-end justify-between gap-3 lg:min-w-[190px] shrink-0">
+              <div className="flex flex-row lg:flex-col items-start lg:items-end justify-between gap-3 lg:min-w-47.5 shrink-0">
                 <div className="flex flex-col items-start lg:items-end gap-1.5">
                   <div className="h-5 w-20 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
                   <div className="h-3.5 w-32 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated" />
