@@ -1,7 +1,9 @@
 import { BrandLogo } from "@/components/shared/brand-logo";
 
-// Local asset (the original Google CDN URL permanently redirects to sign-in).
-const PANEL_IMAGE = "/hero/soundstage.jpg";
+// Auth-panel wallpaper: color-graded from public/studios/neon-prism-stage.jpg
+// (CC0) — charcoal/navy base with #F59E0B amber rim light and bokeh, built
+// for the login/register overlay. The original Google CDN URL was dead.
+const PANEL_IMAGE = "/auth-background.jpg";
 
 interface AuthShellProps {
   headline: string;
@@ -23,7 +25,7 @@ export function AuthShell({ headline, subtext, quote, children }: AuthShellProps
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={PANEL_IMAGE}
-          alt="Sound stage with overhead lighting truss"
+          alt="Dark studio wall washed with warm amber light bars at night"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div

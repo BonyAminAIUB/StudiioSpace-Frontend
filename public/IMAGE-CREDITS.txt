@@ -48,3 +48,7 @@ studios/redline-foley-adr-stage.jpg
 studios/monolith-synth-lab.jpg
   "Even rows dials mixing console" by unknown — CC0
   https://www.rawpixel.com/image/3282955/free-photo-image-mixing-board-live-performance-music-studio
+
+auth-background.jpg (login/register panel wallpaper)
+  Color-graded derivative of studios/neon-prism-stage.jpg — "Black wall neon lights" by unknown — CC0
+  https://www.rawpixel.com/image/3296690/free-photo-image-concrete-background-wall-texture
