@@ -155,17 +155,12 @@ function LoginForm() {
             }}
           />
           <div className="flex justify-end mt-2">
-            <button
-              type="button"
-              onClick={() =>
-                toast.info("Password reset", {
-                  description: "Reset emails will be sent once email delivery is configured.",
-                })
-              }
+            <Link
+              href="/forgot-password"
               className="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-electric-amber transition-colors duration-state-change"
             >
               Forgot password?
-            </button>
+            </Link>
           </div>
         </div>
 

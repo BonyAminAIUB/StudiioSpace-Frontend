@@ -50,6 +50,12 @@ export const auth = betterAuth({
     enabled: true,
     // No email verification: examiners register and log in immediately.
     requireEmailVerification: false,
+    // No email provider is configured, so the reset link is printed to the
+    // server console instead of being delivered (BetterAuth requires this
+    // hook to be present for /request-password-reset to work at all).
+    async sendResetPassword({ user, url }) {
+      console.log("Password Reset Link:", url);
+    },
   },
   socialProviders: {
     google: {
