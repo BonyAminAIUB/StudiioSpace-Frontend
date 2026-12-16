@@ -404,7 +404,7 @@ export function StudioForm({
             </label>
 
             {/* Preview */}
-            <div className="relative aspect-[16/10] rounded overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline">
+            <div className="relative aspect-16/10 rounded overflow-hidden bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-outline dark:border-dark-outline">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imagePreview}

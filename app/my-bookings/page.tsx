@@ -257,7 +257,7 @@ export default function MyBookingsPage() {
                     className="rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6"
                   >
                     {/* Thumb */}
-                    <span className="w-full sm:w-40 aspect-[16/10] lg:w-40 lg:h-24 rounded overflow-hidden shrink-0 bg-light-surface-elevated dark:bg-dark-surface-elevated">
+                    <span className="w-full sm:w-40 aspect-16/10 lg:w-40 lg:h-24 rounded overflow-hidden shrink-0 bg-light-surface-elevated dark:bg-dark-surface-elevated">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={booking.studioImage}
@@ -301,7 +301,7 @@ export default function MyBookingsPage() {
                     </div>
 
                     {/* Price + Actions */}
-                    <div className="flex flex-row lg:flex-col items-start lg:items-end justify-between gap-3 lg:min-w-[190px] shrink-0">
+                    <div className="flex flex-row lg:flex-col items-start lg:items-end justify-between gap-3 lg:min-w-47.5 shrink-0">
                       <div className="text-left lg:text-right">
                         <p className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">
                           ${booking.totalAmount.toLocaleString("en-US")}

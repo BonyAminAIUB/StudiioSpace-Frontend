@@ -107,6 +107,9 @@ function LoginForm() {
     <AuthShell
       headline="Welcome Back"
       subtext="Sign in to manage your studio bookings, save favorite spaces, and track your production calendar."
+      // Restored: the panel image login used before the graded wallpaper swap.
+      panelImage="/hero/soundstage.jpg"
+      panelAlt="Sound stage with overhead lighting truss"
     >
       <div className="mb-7">
         <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">

@@ -123,6 +123,11 @@ export default function RegisterPage() {
     <AuthShell
       headline="Join The Network"
       subtext="Create a free account to book production-grade studios, manage your shoots, and host your own spaces."
+      // Dark charcoal → amber wash keeps the panel copy crisp over the
+      // hotlinked Unsplash photo studio interior (no image-generation API).
+      panelImage="https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?auto=format&fit=crop&w=2560&q=80"
+      panelAlt="Professional photography studio with white cyclorama and lighting rigs"
+      panelOverlayClass="bg-linear-to-br from-dark-surface/95 via-dark-surface/80 to-electric-amber/30"
       quote={{
         text: "StudioSpace cut our location scouting from three days to one afternoon.",
         author: "Devon Brooks",

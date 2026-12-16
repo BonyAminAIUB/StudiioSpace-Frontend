@@ -27,7 +27,7 @@ export function CategoryGrid() {
           className="inline-flex items-center gap-1 font-label text-label-lg text-light-secondary dark:text-dark-secondary hover:underline"
         >
           View all 1,240+ studios
-          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+          <ArrowRight className="w-4.5 h-4.5" aria-hidden="true" />
         </Link>
       </div>
 
@@ -41,7 +41,7 @@ export function CategoryGrid() {
               className="h-full rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-5 flex flex-col justify-between gap-4 hover:border-electric-amber transition-colors duration-state-change"
             >
               <span className="inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-electric-amber">
-                <Icon className="w-[22px] h-[22px]" aria-hidden="true" />
+                <Icon className="w-5.5 h-5.5" aria-hidden="true" />
               </span>
               <div>
                 <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
